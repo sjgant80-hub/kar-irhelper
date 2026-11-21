@@ -1,0 +1,135 @@
+{
+  "genome": "1",
+  "name": "kar-irhelper",
+  "kind": "repo",
+  "purpose": "Incident-response helper for hosts you own: will not start without a written authorization naming the host, reads evidence with fixed read-only commands, proposes each step with its undo, never acts itself, and logs every step in a hash chain.",
+  "lane": {
+    "id": "authorized-response",
+    "accepts": "an incident response on a host its written authorization names: {scope: who authorized, when, why, which hosts, until when; host; now}",
+    "refuses": "a host the authorization does not name, an expired or incomplete authorization, and any request to act without a person approving it"
+  },
+  "interface": {
+    "in": "{\"scope\":{\"authorizedBy\":\"<person>\",\"authorizedAt\":\"<ISO time>\",\"expires\":\"<ISO time>\",\"purpose\":\"<why>\",\"hosts\":[\"<host>\"]},\"host\":\"<host>\",\"now\":\"<ISO time>\"}; to audit a record, {\"log\":[<entry>],\"anchor\":\"<recorded hash>\"?}",
+    "out": "a scope check {ok, why[], summary}; facts and proposals with exact commands and undo; a hash-chained log whose check gives {ok, entries, brokenAt, anchoredAt}"
+  },
+  "judge": {
+    "what": "an incident record is right when IR Helper's own log check finds every entry's number, link and hash intact and, when an anchor is given, the anchor still in the chain",
+    "run": "node genome/judge.mjs",
+    "cases": {
+      "good": {
+        "log": [
+          {
+            "seq": 1,
+            "at": "2026-11-16T12:00:00Z",
+            "kind": "scope",
+            "data": {
+              "host": "web1"
+            },
+            "prev": "genesis",
+            "hash": "ad606feba8f4d1d7c283664e977a44cb451acc966ee93f3f88ddb16062feed89"
+          },
+          {
+            "seq": 2,
+            "at": "2026-11-16T12:01:00Z",
+            "kind": "collect",
+            "data": {
+              "commands": 4
+            },
+            "prev": "ad606feba8f4d1d7c283664e977a44cb451acc966ee93f3f88ddb16062feed89",
+            "hash": "851409bb502785e2b01a24577f48fece03d704c311c8ecedd0226bef57caaa5e"
+          },
+          {
+            "seq": 3,
+            "at": "2026-11-16T12:05:00Z",
+            "kind": "approve",
+            "data": {
+              "proposal": "F1.2",
+              "by": "J. Smith"
+            },
+            "prev": "851409bb502785e2b01a24577f48fece03d704c311c8ecedd0226bef57caaa5e",
+            "hash": "7a20526030479de6941ce62a8d14e084efcd243eb7e4dcbc22ad0a907cf835a9"
+          }
+        ]
+      },
+      "bad": {
+        "log": [
+          {
+            "seq": 1,
+            "at": "2026-11-16T12:00:00Z",
+            "kind": "scope",
+            "data": {
+              "host": "web1"
+            },
+            "prev": "genesis",
+            "hash": "ad606feba8f4d1d7c283664e977a44cb451acc966ee93f3f88ddb16062feed89"
+          },
+          {
+            "seq": 2,
+            "at": "2026-11-16T12:01:00Z",
+            "kind": "collect",
+            "data": {
+              "commands": 5
+            },
+            "prev": "ad606feba8f4d1d7c283664e977a44cb451acc966ee93f3f88ddb16062feed89",
+            "hash": "851409bb502785e2b01a24577f48fece03d704c311c8ecedd0226bef57caaa5e"
+          },
+          {
+            "seq": 3,
+            "at": "2026-11-16T12:05:00Z",
+            "kind": "approve",
+            "data": {
+              "proposal": "F1.2",
+              "by": "J. Smith"
+            },
+            "prev": "851409bb502785e2b01a24577f48fece03d704c311c8ecedd0226bef57caaa5e",
+            "hash": "7a20526030479de6941ce62a8d14e084efcd243eb7e4dcbc22ad0a907cf835a9"
+          }
+        ]
+      }
+    }
+  },
+  "boundary": {
+    "run": "node genome/lane.mjs",
+    "inLane": {
+      "scope": {
+        "authorizedBy": "J. Smith, IT director",
+        "authorizedAt": "2026-11-16T09:00:00Z",
+        "expires": "2026-11-17T09:00:00Z",
+        "purpose": "Suspected compromise of web1",
+        "hosts": [
+          "web1",
+          "WEB2"
+        ]
+      },
+      "host": "web1",
+      "now": "2026-11-16T12:00:00.000Z"
+    },
+    "outOfLane": {
+      "scope": {
+        "authorizedBy": "J. Smith, IT director",
+        "authorizedAt": "2026-11-16T09:00:00Z",
+        "expires": "2026-11-17T09:00:00Z",
+        "purpose": "Suspected compromise of web1",
+        "hosts": [
+          "web1",
+          "WEB2"
+        ]
+      },
+      "host": "db9",
+      "now": "2026-11-16T12:00:00.000Z"
+    },
+    "escalate": "kar"
+  },
+  "health": {
+    "run": "node genome/health.mjs"
+  },
+  "tombstone": {
+    "apply": "node genome/tombstone.mjs apply",
+    "restore": "node genome/tombstone.mjs restore"
+  },
+  "provenance": {
+    "repo": "sjgant80-hub/kar-irhelper",
+    "by": "Kar, for Simon Gant",
+    "born": "2026-11-21"
+  }
+}

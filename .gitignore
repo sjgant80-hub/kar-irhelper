@@ -8,3 +8,5 @@ edited.json
 canary.json
 proof.json
 *.ir-evidence
+.witness
+genome.out

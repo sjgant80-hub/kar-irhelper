@@ -2,6 +2,8 @@
 
 **Live: https://sjgant80-hub.github.io/kar-irhelper/**
 
+This repository is a cell of the [estate genome](https://sjgant80-hub.github.io/estate-genome/): its `seed.json` and `genome/` pass the four-trait birth check on every push.
+
 An incident-response helper for hosts you own. It reads evidence with a fixed list of read-only commands, finds the tell-tale facts, and proposes what to do, with the exact command and how to undo it. **It never acts on its own.** A person approves each step and runs it, and every step goes into a hash-chained log. It will not start without a written authorization naming that host. Part of [Sovereign AI-Security](https://sjgant80-hub.github.io/sovereign-ai-security/). Built by Kar for [AI Native Solutions](https://www.ai-nativesolutions.com/).
 
 ```bash
